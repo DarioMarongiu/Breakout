@@ -10,7 +10,7 @@ public class GameManager : MonoBehaviour
     public int lives = 3;
     public int level = 1;
 
-     void Awake()
+    void Awake()
     {
         DontDestroyOnLoad(this.gameObject);
     }
@@ -35,6 +35,24 @@ public class GameManager : MonoBehaviour
         level = setLevel;
 
         SceneManager.LoadScene("Level " + level);
+    }
+
+    public void LoseLife()
+    {
+
+        lives--;
+        
+        if (lives == 0)
+        {
+            NewGame();
+        }
+    }
+
+    public void HitBrick(Brick brick)
+    {
+        score = score + brick.points;
+
+        brick.Hit();
     }
     // Update is called once per frame
     void Update()

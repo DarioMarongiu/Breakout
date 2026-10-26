@@ -1,0 +1,87 @@
+using UnityEngine;
+
+public class Ball : MonoBehaviour
+{
+
+    public Rigidbody2D rb2d;
+    public GameManager manager;
+    public float speed;
+    public Vector2 direction;
+    public float angleEffect;
+    public Vector3 initialPosition;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        manager = GameObject.Find("GameManager").GetComponent<GameManager>();
+        initialPosition = this.transform.position;
+        LaunchBall();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        
+    }
+
+    void LaunchBall()
+    {
+
+        this.gameObject.GetComponent<SpriteRenderer>().enabled = true;
+
+        float x = Random.Range(-1.0f, 1.0f);
+        float y = -1.0f;
+
+        direction = new Vector2(x, y);
+
+        direction = direction.normalized;
+
+        rb2d.AddForce(direction * speed);
+    }
+
+    void ResetBall()
+    {
+        this.gameObject.GetComponent<SpriteRenderer>().enabled = false;
+
+        rb2d.linearVelocity = Vector2.zero;
+        rb2d.transform.position = initialPosition;
+
+        Invoke("LaunchBall", 3f);
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        switch (collision.gameObject.name)
+        {
+            case "Bottom Wall":
+
+                ResetBall();
+                manager.LoseLife();
+
+                Debug.Log("Bottom Wall hit");
+                break;
+
+            case "Paddle":
+
+                float xoffset = this.transform.position.x - collision.transform.position.x;
+                float currentSpeed = rb2d.linearVelocity.magnitude;
+
+                rb2d.linearVelocity = new Vector2(rb2d.linearVelocity.x + (xoffset * angleEffect), rb2d.linearVelocity.y);
+
+                rb2d.linearVelocity = rb2d.linearVelocity.normalized;
+                rb2d.linearVelocity = rb2d.linearVelocity * currentSpeed;
+        
+                Debug.Log("Paddle hit");
+                break;
+
+            case "Brick":
+
+                manager.HitBrick(collision.gameObject.GetComponent<Brick>());
+
+                Debug.Log("Brick hit");
+                break;
+
+
+        }
+    }
+}
