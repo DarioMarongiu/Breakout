@@ -1,10 +1,12 @@
-using Unity.VectorGraphics;
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
-
+using UnityEngine.UI;
 public class GameManager : MonoBehaviour
 {
-
+    public Image heart1;
+    public Image heart2;
+    public Image heart3;
 
     public int score = 0;
     public int lives = 3;
@@ -57,6 +59,42 @@ public class GameManager : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if (GameObject.FindGameObjectsWithTag("Brick").Length == 0 && SceneManager.GetActiveScene().name.Contains("Level"))
+        {
+            level++;
+
+            LoadLevel(level);
+        }
+    }
+
+    public void UpdateHearts()
+    {
+
+        switch (lives)
+        {
+            case 3:
+                heart1.enabled = true;
+                heart2.enabled = true;
+                heart3.enabled = true;
+                break;
+
+            case 2:
+                heart1.enabled = true;
+                heart2.enabled = true;
+                heart3.enabled = false;
+                break;
+
+            case 1:
+                heart1.enabled = true;
+                heart2.enabled = false;
+                heart3.enabled = false;
+                break;
+
+            case 0:
+                heart1.enabled = false;
+                heart2.enabled = false;
+                heart3.enabled = false;
+                break;
+        }
     }
 }
