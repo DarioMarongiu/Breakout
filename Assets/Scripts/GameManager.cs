@@ -1,4 +1,5 @@
 
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -7,6 +8,8 @@ public class GameManager : MonoBehaviour
     public Image heart1;
     public Image heart2;
     public Image heart3;
+
+    public TextMeshProUGUI scoreText;
 
     public int score = 0;
     public int lives = 3;
@@ -37,13 +40,19 @@ public class GameManager : MonoBehaviour
         level = setLevel;
 
         SceneManager.LoadScene("Level " + level);
+
+        UpdateHearts();
+        UpdateScore();
     }
 
     public void LoseLife()
     {
 
         lives--;
-        
+
+        UpdateHearts();
+
+
         if (lives == 0)
         {
             NewGame();
@@ -53,6 +62,8 @@ public class GameManager : MonoBehaviour
     public void HitBrick(Brick brick)
     {
         score = score + brick.points;
+
+        UpdateScore();
 
         brick.Hit();
     }
@@ -65,6 +76,11 @@ public class GameManager : MonoBehaviour
 
             LoadLevel(level);
         }
+    }
+
+    public void UpdateScore()
+    {
+        scoreText.text = ("Score: " + score);
     }
 
     public void UpdateHearts()
