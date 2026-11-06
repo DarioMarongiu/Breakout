@@ -1,5 +1,6 @@
 using UnityEngine;
 
+public enum SpecialType { none, MultiBall, WidePaddle, SlowBall, Bomb, Gold }
 public class Brick : MonoBehaviour
 {
 
@@ -9,6 +10,16 @@ public class Brick : MonoBehaviour
 
     public int healths;
     public int points = 10;
+
+    public SpecialType special = SpecialType.none;
+    public bool IsDestroyed;
+
+    public void Setup(int hp, int pts, SpecialType type)
+    {
+        healths = hp;
+        points = pts;
+        special = type;
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -29,7 +40,10 @@ public class Brick : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        if (special == SpecialType.None) return;
+
+        float t = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
+        sr.color = Color.Lerp(SpecialColor(), Color.white, 0.4f * t);
     }
 
     void SetColor()
