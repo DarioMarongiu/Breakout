@@ -11,9 +11,15 @@ public class Ball : MonoBehaviour
     public float angleEffect;
     public Vector3 initialPosition;
 
+    public bool isClone;
+    bool dying;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+
+        if (isClone) return;
+
         manager = GameObject.Find("GameManager").GetComponent<GameManager>();
         initialPosition = this.transform.position;
         LaunchBall();
@@ -48,6 +54,28 @@ public class Ball : MonoBehaviour
         rb2d.transform.position = initialPosition;
 
         Invoke("LaunchBall", 3f);
+    }
+
+    public void SpawnExtraBalls(int count)
+    {
+        Vector2 v = rb2d.linearVelocity;
+        if (v.sqrMagnitude < 0.01f) return;
+
+        float[] angles = { -25f, 25f };
+
+        for (int i = 0; i < count && i < angles.Length; i++)
+        {
+            Ball clone = Instantiate(this, transform.position, Quaternion.identity);
+            clone.isClone = true;
+            clone.manager = manager;
+            clone.initialPosition = initialPosition;
+            clone.rb2d.linearVelocity = Quaternion.Euler(0f, 0f, angles[i]) * v; 
+        }
+    }
+
+    private void ScaleVelocity(float factor)
+    {
+        rb2d.linearVelocity = rb2d.linearVelocity * factor;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)

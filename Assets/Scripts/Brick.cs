@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum SpecialType { none, MultiBall, WidePaddle, SlowBall, Bomb, Gold }
+public enum SpecialType { None, MultiBall, WidePaddle, SlowBall, Bomb, Gold }
 public class Brick : MonoBehaviour
 {
 
@@ -11,7 +11,7 @@ public class Brick : MonoBehaviour
     public int healths;
     public int points = 10;
 
-    public SpecialType special = SpecialType.none;
+    public SpecialType special = SpecialType.None;
     public bool IsDestroyed;
 
     public void Setup(int hp, int pts, SpecialType type)
@@ -46,8 +46,27 @@ public class Brick : MonoBehaviour
         sr.color = Color.Lerp(SpecialColor(), Color.white, 0.4f * t);
     }
 
+    Color SpecialColor()
+    {
+        switch (special)
+        {
+            case SpecialType.MultiBall: return Color.cyan;
+            case SpecialType.WidePaddle: return Color.magenta;
+            case SpecialType.SlowBall: return new Color(1f, 0.5f, 0f);
+            case SpecialType.Bomb: return Color.gray;
+            case SpecialType.Gold: return new Color(1f, 0.85f, 0.2f);
+            default: return Color.white;
+
+        }
+    }
     void SetColor()
     {
+
+        if (special != SpecialType.None)
+        {
+            sr.color = SpecialColor();
+            return;
+        }
         sr.color = colors[healths - 1];
     }
 
