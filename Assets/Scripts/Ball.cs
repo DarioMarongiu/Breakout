@@ -73,7 +73,7 @@ public class Ball : MonoBehaviour
         }
     }
 
-    private void ScaleVelocity(float factor)
+    public void ScaleVelocity(float factor)
     {
         rb2d.linearVelocity = rb2d.linearVelocity * factor;
     }
@@ -84,6 +84,18 @@ public class Ball : MonoBehaviour
         {
             case "Bottom Wall":
 
+                int ballsAlive = 0;
+                foreach (Ball other in FindObjectsByType<Ball>())
+                {
+                    if (!other.dying) ballsAlive++;
+                }
+
+                if (ballsAlive > 1)
+                {
+                    dying = true;
+                    Destroy(this.gameObject);
+                    break;
+                }
                 ResetBall();
                 manager.LoseLife();
 

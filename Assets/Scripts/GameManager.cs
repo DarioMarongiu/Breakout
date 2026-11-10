@@ -9,11 +9,43 @@ public class GameManager : MonoBehaviour
     public Image heart2;
     public Image heart3;
 
+    public Image heart4;
+    public Image heart5;
+
     public TextMeshProUGUI scoreText;
 
     public int score = 0;
     public int lives = 3;
     public int level = 1;
+
+    public int levelsForExtraLife;
+    public float wideDuration = 12f;
+    public float wideFactor = 1.5f;
+    public float slowDuration = 10f;
+    public float slowFactor = 0.65f;
+    public float bombRadius = 1.6f;
+    public int maxBalls = 5;
+
+    int cleanLevelsInRow;
+    bool lostLifeThisLevel;
+    float wideTimer;
+    float slowTimer;
+    Vector3 paddleBaseScale = Vector3.one;
+
+
+    int MaxLives
+    {
+
+        get
+        {
+
+            int m = 3;
+            if (heart4 != null) m++;
+            if (heart5 != null) m++;
+            return m;
+        }
+    }
+
 
     void Awake()
     {
@@ -31,6 +63,9 @@ public class GameManager : MonoBehaviour
         lives = 3;
         level = 1;
 
+        cleanLevelsInRow = 0;
+        lostLifeThisLevel = false;
+
         LoadLevel(1);
 
     }
@@ -39,7 +74,10 @@ public class GameManager : MonoBehaviour
     {
         level = setLevel;
 
-        SceneManager.LoadScene("Level " + level);
+        wideTimer = 0f;
+        slowTimer = 0f;
+
+        SceneManager.LoadScene("Level Endless");
 
         UpdateHearts();
         UpdateScore();
@@ -49,6 +87,9 @@ public class GameManager : MonoBehaviour
     {
 
         lives--;
+
+        lostLifeThisLevel = true;
+        cleanLevelsInRow = 0;
 
         UpdateHearts();
 
@@ -61,15 +102,35 @@ public class GameManager : MonoBehaviour
 
     public void HitBrick(Brick brick)
     {
+
+        if (brick == null || brick.IsDestroyed) return;
+
         score = score + brick.points;
 
         UpdateScore();
 
         brick.Hit();
+
+        if (brick.IsDestroyed) ActivateSpecial(brick);
     }
     // Update is called once per frame
     void Update()
     {
+
+        if (wideTimer > 0f)
+        {
+            wideTimer -= Time.deltaTime;
+            if (wideTimer <= 0f) RestorePaddle();
+        }
+
+        if (slowTimer > 0f)
+        {
+            slowTimer -= Time.deltaTime;
+            if (slowTimer <= 0f)
+            {
+                foreach (Ball b in FindObjectsByType<Ball>()) b.ScaleVelocity(1f / slowFactor);
+            }
+        }
         if (GameObject.FindGameObjectsWithTag("Brick").Length == 0 && SceneManager.GetActiveScene().name.Contains("Level"))
         {
             level++;
