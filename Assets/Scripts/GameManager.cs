@@ -1,4 +1,4 @@
-
+using UnityEngine.InputSystem;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -32,6 +32,10 @@ public class GameManager : MonoBehaviour
     float slowTimer;
     Vector3 paddleBaseScale = Vector3.one;
 
+    public GameObject bombEffectPrefab;
+    public GameObject goldTextPrefab;
+    SpriteRenderer paddleSr;
+
 
     int MaxLives
     {
@@ -44,6 +48,11 @@ public class GameManager : MonoBehaviour
             if (heart5 != null) m++;
             return m;
         }
+    }
+
+    void QuitGame()
+    {
+        UnityEditor.EditorApplication.isPlaying = false;
     }
 
 
@@ -120,6 +129,14 @@ public class GameManager : MonoBehaviour
         if (wideTimer > 0f)
         {
             wideTimer -= Time.deltaTime;
+
+            if (paddleSr != null)
+            {
+                float t = 0.5f + 0.5f * Mathf.Sin(Time.time * 8f);
+                paddleSr.color = Color.Lerp(Color.white, Color.red, t);
+
+            }
+
             if (wideTimer <= 0f) RestorePaddle();
         }
 
@@ -128,14 +145,25 @@ public class GameManager : MonoBehaviour
             slowTimer -= Time.deltaTime;
             if (slowTimer <= 0f)
             {
-                foreach (Ball b in FindObjectsByType<Ball>()) b.ScaleVelocity(1f / slowFactor);
+                foreach (Ball b in FindObjectsByType<Ball>())
+                {
+                    b.ScaleVelocity(1f / slowFactor);
+                    b.SetSlowTrail(false);
+                }
             }
         }
         if (GameObject.FindGameObjectsWithTag("Brick").Length == 0 && SceneManager.GetActiveScene().name.Contains("Level"))
         {
+            LevelCompleted();
+
             level++;
 
             LoadLevel(level);
+        }
+
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+        {
+            QuitGame();
         }
     }
 
@@ -146,6 +174,9 @@ public class GameManager : MonoBehaviour
 
     public void UpdateHearts()
     {
+
+        if (heart4 != null) heart4.enabled = lives >= 4;
+        if (heart5 != null) heart5.enabled = lives >= 5;
 
         switch (lives)
         {
@@ -172,6 +203,141 @@ public class GameManager : MonoBehaviour
                 heart2.enabled = false;
                 heart3.enabled = false;
                 break;
+        }
+    }
+
+    void LevelCompleted()
+    {
+    
+        if (!lostLifeThisLevel)
+        {
+            cleanLevelsInRow++;
+
+            if (cleanLevelsInRow>= levelsForExtraLife)
+            {
+                cleanLevelsInRow = 0;
+                if (lives < MaxLives) lives++;
+            }
+        }
+
+        else
+        {
+            cleanLevelsInRow = 0;
+        }
+
+        lostLifeThisLevel = false;
+    }
+
+    void ActivateSpecial(Brick brick)
+    {
+
+        Debug.Log("Potere attivato: " + brick.special);
+
+        Vector3 pos = brick.transform.position;
+
+        switch (brick.special)
+        {
+            case SpecialType.MultiBall: SpawnExtraBalls(); break;
+            case SpecialType.WidePaddle: StartWide(); break;
+            case SpecialType.SlowBall: StartSlow(); break;
+            case SpecialType.Bomb:if (bombEffectPrefab != null) Instantiate(bombEffectPrefab, pos, Quaternion.identity);
+                Explode(pos);
+                break; 
+            case SpecialType.Gold: if (goldTextPrefab != null) Instantiate(goldTextPrefab, pos + Vector3.up * 0.4f, Quaternion.identity);break;
+        }
+    }
+
+    void SpawnExtraBalls()
+    {
+        Ball[] balls = FindObjectsByType<Ball>();
+        if (balls.Length >= maxBalls) return;
+
+        foreach (Ball b in balls)
+        {
+            if (b.rb2d.linearVelocity.sqrMagnitude > 0.01f)
+            {
+                b.SpawnExtraBalls(2);
+                break;
+            }
+        }
+    }
+
+    void StartWide()
+    {
+        Paddle p = FindAnyObjectByType<Paddle>();
+
+        if (p == null)
+        {
+            Debug.LogError("Error: Paddle not Found");
+            return;
+        }
+
+        if (wideTimer <= 0f)
+        {
+            paddleBaseScale = p.transform.localScale;
+
+            paddleSr = p.GetComponent<SpriteRenderer>();
+
+            if (paddleSr == null)
+            {
+                Debug.LogError("SpriteRenderer is Missing");
+                return;
+            }
+
+            p.transform.localScale = new Vector3(
+                paddleBaseScale.x * wideFactor,
+                paddleBaseScale.y,
+                paddleBaseScale.z
+            );
+        }
+
+        wideTimer = wideDuration;
+    }
+
+    void StartSlow()
+    {
+        if (slowTimer <= 0f)
+        {
+            foreach (Ball b in FindObjectsByType<Ball>())
+            {
+                b.ScaleVelocity(slowFactor);
+                b.SetSlowTrail(true);
+            }
+                
+        }
+
+        slowTimer = slowDuration; 
+    }
+
+    void Explode(Vector3 center)
+    {
+        Collider2D[] hits = Physics2D.OverlapCircleAll(center, bombRadius);
+
+        foreach (Collider2D h in hits)
+        {
+            Brick b = h.GetComponent<Brick>();
+
+            while (b != null && !b.IsDestroyed) HitBrick(b);
+        }
+    }
+
+    void RestorePaddle()
+    {
+        Paddle p = FindAnyObjectByType<Paddle>();
+        if (p != null) p.transform.localScale = paddleBaseScale;
+
+        if (paddleSr != null) paddleSr.color = Color.white;
+    }    
+
+    void ClearEffects()
+    {
+        if (wideTimer > 0f) RestorePaddle();
+        wideTimer = 0f;
+        slowTimer = 0f; 
+
+        foreach (Ball b in FindObjectsByType<Ball>())
+        {
+            b.SetSlowTrail(false);
         }
     }
 }

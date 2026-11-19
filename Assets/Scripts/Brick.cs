@@ -11,14 +11,17 @@ public class Brick : MonoBehaviour
     public int healths;
     public int points = 10;
 
+    public int rowColor;
+
     public SpecialType special = SpecialType.None;
     public bool IsDestroyed;
 
-    public void Setup(int hp, int pts, SpecialType type)
+    public void Setup(int hp, int pts, SpecialType type, int row = 0)
     {
         healths = hp;
         points = pts;
         special = type;
+        rowColor = row;
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -43,7 +46,7 @@ public class Brick : MonoBehaviour
         if (special == SpecialType.None) return;
 
         float t = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
-        sr.color = Color.Lerp(SpecialColor(), Color.white, 0.4f * t);
+        sr.color = Color.Lerp(SpecialColor(), Color.white, 0.5f * t);
     }
 
     Color SpecialColor()
@@ -67,6 +70,8 @@ public class Brick : MonoBehaviour
             sr.color = SpecialColor();
             return;
         }
+        Color baseColor = colors[rowColor % colors.Length];
+
         sr.color = colors[healths - 1];
     }
 
@@ -77,6 +82,7 @@ public class Brick : MonoBehaviour
 
         if (healths == 0)
         {
+            IsDestroyed = true;
             Destroy(this.gameObject);
         }
 

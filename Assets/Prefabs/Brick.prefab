@@ -156,3 +156,5 @@ MonoBehaviour:
   colors: []
   healths: 0
   points: 10
+  special: 0
+  IsDestroyed: 0

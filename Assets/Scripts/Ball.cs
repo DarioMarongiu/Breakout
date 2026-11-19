@@ -69,8 +69,18 @@ public class Ball : MonoBehaviour
             clone.isClone = true;
             clone.manager = manager;
             clone.initialPosition = initialPosition;
-            clone.rb2d.linearVelocity = Quaternion.Euler(0f, 0f, angles[i]) * v; 
+            clone.rb2d.linearVelocity = Quaternion.Euler(0f, 0f, angles[i]) * v;
+
+            Transform trail = clone.transform.Find("TrailCyan");
+            if (trail != null) trail.gameObject.SetActive(true);
+
         }
+    }
+
+    public void SetSlowTrail(bool on)
+    {
+        Transform trail = transform.Find("TrailOrange");
+        if (trail != null) trail.gameObject.SetActive(on);
     }
 
     public void ScaleVelocity(float factor)
